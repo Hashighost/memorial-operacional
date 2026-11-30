@@ -1,0 +1,176 @@
+// Memorial das Vítimas dos Conflitos Políticos
+// Sistema de Gestão Operacional - Schema Prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERATOR
+}
+
+enum ChecklistStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED_BY_OPERATOR
+  AWAITING_INSPECTION
+  APPROVED
+  NEEDS_CORRECTION
+  WITH_OCCURRENCE
+}
+
+enum ProcedureStatus {
+  PENDING
+  COMPLETED
+  SKIPPED
+  FAILED
+}
+
+enum OccurrenceStatus {
+  OPEN
+  UNDER_REVIEW
+  IN_RESOLUTION
+  RESOLVED
+  CLOSED
+}
+
+enum InspectionResult {
+  APPROVED
+  REJECTED
+  NEEDS_CORRECTION
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  role         Role
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  checklists  ChecklistExecution[]
+  inspections Inspection[]
+  occurrences Occurrence[]
+  auditLogs   AuditLog[]
+
+  @@map("users")
+}
+
+model Area {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  location  String?
+  order     Int
+  notes     String?
+  createdAt DateTime @default(now())
+
+  procedures Procedure[]
+
+  @@map("areas")
+}
+
+model Procedure {
+  id          String  @id @default(cuid())
+  areaId      String
+  area        Area    @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  section     String?
+  title       String?
+  description String
+  order       Int
+  isRequired  Boolean @default(true)
+  notes       String?
+
+  records ProcedureRecord[]
+
+  @@map("procedures")
+}
+
+model ChecklistExecution {
+  id          String          @id @default(cuid())
+  operatorId  String
+  operator    User            @relation(fields: [operatorId], references: [id])
+  date        DateTime
+  startedAt   DateTime?
+  completedAt DateTime?
+  status      ChecklistStatus @default(NOT_STARTED)
+  progress    Float           @default(0)
+  notes       String?
+  verifierId  String?
+  verifiedAt  DateTime?
+
+  procedureRecords ProcedureRecord[]
+  occurrences      Occurrence[]
+  inspections      Inspection[]
+
+  @@unique([operatorId, date])
+  @@map("checklist_executions")
+}
+
+model ProcedureRecord {
+  id          String          @id @default(cuid())
+  executionId String
+  execution   ChecklistExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  procedureId String
+  procedure   Procedure       @relation(fields: [procedureId], references: [id])
+  status      ProcedureStatus @default(PENDING)
+  completedAt DateTime?
+  notes       String?
+  photoUrl    String?
+
+  @@unique([executionId, procedureId])
+  @@map("procedure_records")
+}
+
+model Occurrence {
+  id            String           @id @default(cuid())
+  executionId   String?
+  execution     ChecklistExecution? @relation(fields: [executionId], references: [id])
+  operatorId    String
+  operator      User             @relation(fields: [operatorId], references: [id])
+  areaId        String?
+  description   String
+  equipment     String?
+  photoUrl      String?
+  status        OccurrenceStatus @default(OPEN)
+  measuresTaken String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@map("occurrences")
+}
+
+model Inspection {
+  id           String           @id @default(cuid())
+  executionId  String
+  execution    ChecklistExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  adminId      String
+  admin        User             @relation(fields: [adminId], references: [id])
+  areaId       String?
+  result       InspectionResult
+  observations String?
+  createdAt    DateTime         @default(now())
+
+  @@map("inspections")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@map("audit_logs")
+}
