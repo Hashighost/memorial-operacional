@@ -9,7 +9,7 @@ export default async function HomePage() {
   }
 
   if (session.user.role === "ADMIN") {
-    redirect("/dashboard");
+    redirect("/admin/dashboard");
   }
 
   redirect("/operador");

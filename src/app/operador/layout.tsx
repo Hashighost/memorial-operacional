@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Providers } from "@/components/providers";
 import Link from "next/link";
-import { LogOut, ClipboardList, Home } from "lucide-react";
+import { LogOut, ClipboardList, Home, AlertTriangle, Archive } from "lucide-react";
 
 export default async function OperadorLayout({
   children,
@@ -65,7 +65,20 @@ export default async function OperadorLayout({
               <ClipboardList className="w-5 h-5" />
               <span className="text-[10px] font-medium">Checklist</span>
             </Link>
-            {/* "Ocorrências" regressa na fase 4, quando /operador/ocorrencias existir */}
+            <Link
+              href="/operador/ocorrencias"
+              className="flex flex-col items-center gap-0.5 px-4 py-1 text-slate-500"
+            >
+              <AlertTriangle className="w-5 h-5" />
+              <span className="text-[10px] font-medium">Ocorrências</span>
+            </Link>
+            <Link
+              href="/operador/historico"
+              className="flex flex-col items-center gap-0.5 px-4 py-1 text-slate-500"
+            >
+              <Archive className="w-5 h-5" />
+              <span className="text-[10px] font-medium">Histórico</span>
+            </Link>
           </div>
         </nav>
       </div>

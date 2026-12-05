@@ -23,7 +23,7 @@ export default auth((req) => {
   if (pathname.startsWith("/login")) {
     if (isLoggedIn) {
       return NextResponse.redirect(
-        new URL(role === "ADMIN" ? "/dashboard" : "/operador", req.url)
+        new URL(role === "ADMIN" ? "/admin/dashboard" : "/operador", req.url)
       );
     }
     return NextResponse.next();
@@ -35,7 +35,7 @@ export default auth((req) => {
   }
 
   // Protecção por perfil (rotas administrativas)
-  if (pathname.startsWith("/dashboard") && role !== "ADMIN") {
+  if (pathname.startsWith("/admin") && role !== "ADMIN") {
     return NextResponse.redirect(new URL("/operador", req.url));
   }
 
@@ -44,6 +44,6 @@ export default auth((req) => {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|logo-memorial.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|logo-memorial.png|manifest.json|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

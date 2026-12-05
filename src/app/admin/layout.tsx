@@ -2,14 +2,18 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Providers } from "@/components/providers";
 import Link from "next/link";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { LayoutDashboard, LogOut, ClipboardCheck, Users, Archive } from "lucide-react";
 
 /**
- * Rotas administrativas implementadas até à fase 3.
- * As restantes (operadores, vistorias, ocorrências, histórico, relatórios)
- * entram no menu quando forem criadas (fases 5 e 6).
+ * Rotas administrativas implementadas até à fase 5.
+ * As restantes (histórico, relatórios) entram no menu quando forem criadas (fase 6).
  */
-const navItems = [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }];
+const navItems = [
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/inspecoes", label: "Vistorias", icon: ClipboardCheck },
+  { href: "/admin/operadores", label: "Operadores", icon: Users },
+  { href: "/admin/historico", label: "Histórico", icon: Archive },
+];
 
 export default async function AdminLayout({
   children,
