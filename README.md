@@ -6,7 +6,7 @@ Sistema web profissional para gestão, execução, acompanhamento e fiscalizaç�
 
 - Next.js 15 (App Router) + TypeScript
 - Tailwind CSS
-- Prisma ORM + **SQLite** (em produção pode ser trocado para PostgreSQL alterando `provider` no `prisma/schema.prisma` e `DATABASE_URL`)
+- Prisma ORM + **PostgreSQL** (Neon / Supabase / qualquer PostgreSQL compatível)
 - Auth.js (NextAuth v5)
 - Lucide Icons
 - jsPDF (relatórios)
@@ -41,7 +41,7 @@ prisma/
 
 ## Como arrancar (desenvolvimento)
 
-1. Copiar `.env.example` para `.env` (o `DATABASE_URL` já aponta para o SQLite local).
+1. Copiar `.env.example` para `.env` e preencher com a sua `DATABASE_URL` do PostgreSQL (Neon, Supabase, etc.) e um `AUTH_SECRET` gerado com `openssl rand -base64 32`.
 2. `npm install`
 3. `npx prisma db push`
 4. `npm run db:seed`
@@ -53,11 +53,11 @@ Validar que compila para produção: `npm run build`.
 
 1. ✅ Análise + arquitectura + schema + seed dos procedimentos
 2. ✅ Layouts + identidade visual + login funcional
-3. 🔶 Autenticação + protecção de rotas (gestão de operadores por fazer)
-4. 🔶 Execução de checklists + entrega para vistoria (ocorrências por fazer)
-5. ⬜ Dashboard admin + vistorias
-6. ⬜ Histórico + relatórios PDF
-7. ⬜ Testes mobile + PWA + produção
+3. ✅ Autenticação + protecção de rotas (gestão de operadores)
+4. ✅ Execução de checklists + entrega para vistoria + ocorrências
+5. ✅ Dashboard admin + vistorias + gestão de operadores
+6. ✅ Histórico + relatórios PDF
+7. ✅ Testes mobile + PWA + produção
 
 ## Segurança
 
@@ -75,3 +75,26 @@ Validar que compila para produção: `npm run build`.
 Todos os procedimentos foram extraídos **integralmente** do documento  
 `CHECKLIST DE PROCEDIMENTOS OPERACIONAIS` fornecido pela instituição.  
 Nenhum passo foi inventado ou omitido.
+
+## Deploy no Vercel (grátis, sem VM)
+
+Este projeto está configurado para PostgreSQL. Para fazer deploy no Vercel:
+
+1. Crie um banco PostgreSQL grátis no [Neon](https://neon.tech) ou [Supabase](https://supabase.com).
+2. Copie a `DATABASE_URL` fornecida pelo provedor.
+3. Conecte seu repositório GitHub ao [Vercel](https://vercel.com).
+4. Adicione as variáveis de ambiente no painel do Vercel:
+   - `DATABASE_URL` = sua string de conexão PostgreSQL
+   - `AUTH_SECRET` = gere com `openssl rand -base64 32`
+   - `AUTH_URL` = `https://seu-projeto.vercel.app`
+   - `NODE_ENV` = `production`
+5. O Vercel faz o deploy automático a cada `git push`.
+
+Antes do primeiro deploy, rode localmente:
+```bash
+npx prisma db push
+npm run db:seed
+```
+
+Isso cria as tabelas e popula os dados iniciais no banco PostgreSQL.
+"# memorial-operacional" 
