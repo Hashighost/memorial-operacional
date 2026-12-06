@@ -1,0 +1,24 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - img "Memorial das Vítimas dos Conflitos Políticos" [ref=e6]
+      - heading "Memorial" [level=1] [ref=e7]
+      - paragraph [ref=e8]: Sistema de Gestão Operacional
+    - generic [ref=e9]:
+      - heading "Entrar no sistema" [level=2] [ref=e10]
+      - generic [ref=e11]:
+        - generic [ref=e12]:
+          - generic [ref=e13]: Nome de utilizador
+          - textbox "Nome de utilizador" [ref=e14]:
+            - /placeholder: "Ex: operador1"
+            - text: admin
+        - generic [ref=e15]:
+          - generic [ref=e16]: Palavra-passe
+          - textbox "Palavra-passe" [ref=e17]:
+            - /placeholder: ••••••••
+            - text: Admin@Memorial2026
+        - button "A entrar..." [disabled] [ref=e31]
+      - paragraph [ref=e19]: Acesso restrito a operadores e administradores autorizados.
+    - paragraph [ref=e20]: Memorial das Vítimas dos Conflitos Políticos
+  - button "Open Next.js Dev Tools" [ref=e26] [cursor=pointer]
+  - alert [ref=e30]: Memorial

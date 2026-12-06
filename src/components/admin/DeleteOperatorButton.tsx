@@ -51,14 +51,12 @@ function DeleteActions({
   const [state, formAction, isPending] = useActionState<
     OperatorResult | null,
     FormData
-  >(deleteOperatorAction, null);
-
-  async function deleteAction(
-    _prev: OperatorResult | null,
-    formData: FormData
-  ): Promise<OperatorResult> {
-    return deleteOperator({ operatorId });
-  }
+  >(
+    async (_prev: OperatorResult | null, _formData: FormData) => {
+      return deleteOperator({ operatorId });
+    },
+    null
+  );
 
   return (
     <div className="space-y-2">
@@ -100,11 +98,4 @@ function DeleteActions({
       </button>
     </div>
   );
-}
-
-async function deleteOperatorAction(
-  _prev: OperatorResult | null,
-  _formData: FormData
-): Promise<OperatorResult> {
-  throw new Error("This should not be called directly");
 }

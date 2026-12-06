@@ -4,8 +4,7 @@ import { prisma } from "@/lib/db";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
 import { today, getOrCreateTodayExecution, calcProgress } from "@/lib/execution";
-import { FinalizeChecklistButton } from "@/components/operador/FinalizeChecklistButton";
-import { ClipboardList, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { ClipboardList, CheckCircle2, Clock, AlertCircle, Archive } from "lucide-react";
 
 export default async function OperadorHomePage() {
   const session = await auth();
@@ -30,6 +29,32 @@ export default async function OperadorHomePage() {
   ).length;
   const progress = calcProgress(execution.procedureRecords, totalProcedures);
 
+  // Resumo por área para o overview
+  const areasSummary = areas.map((area) => {
+    const areaProcedureIds = area.procedures.map((p) => p.id);
+    const areaCompleted = execution.procedureRecords.filter(
+      (r) =>
+        areaProcedureIds.includes(r.procedureId) &&
+        r.status === "COMPLETED"
+    ).length;
+    const areaTotal = area.procedures.length;
+    const areaProgress =
+      areaTotal > 0 ? Math.round((areaCompleted / areaTotal) * 100) : 0;
+    return {
+      id: area.id,
+      code: area.code,
+      name: area.name,
+      location: area.location,
+      completed: areaCompleted,
+      total: areaTotal,
+      progress: areaProgress,
+      isDone: areaProgress === 100,
+    };
+  });
+
+  const areasDone = areasSummary.filter((a) => a.isDone).length;
+  const areasPending = areasSummary.length - areasDone;
+
   return (
     <div className="px-4 py-5 space-y-5">
       {/* Saudação e data */}
@@ -42,7 +67,7 @@ export default async function OperadorHomePage() {
         </p>
       </div>
 
-      {/* Card de progresso */}
+      {/* Card de progresso geral */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-sm font-medium text-slate-600">Progresso do dia</span>
@@ -60,7 +85,7 @@ export default async function OperadorHomePage() {
         </div>
       </div>
 
-      {/* Estado */}
+      {/* Estado da checklist */}
       <div className="flex items-center gap-2 text-sm">
         {execution.status === "NOT_STARTED" && (
           <>
@@ -90,67 +115,40 @@ export default async function OperadorHomePage() {
         )}
       </div>
 
-      {/* Lista de áreas */}
-      <div id="areas">
-        <h2 className="text-sm font-semibold text-slate-700 mb-3 uppercase tracking-wide">
-          Áreas operacionais
-        </h2>
+      {/* Resumo das áreas operacionais */}
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wide">
+            Áreas operacionais
+          </h2>
+          <span className="text-xs font-medium text-slate-500">
+            {areasDone} concluída(s) · {areasPending} pendente(s)
+          </span>
+        </div>
         <div className="space-y-2">
-          {areas.map((area) => {
-            const areaProcedureIds = area.procedures.map((p) => p.id);
-            const areaCompleted = execution.procedureRecords.filter(
-              (r) =>
-                areaProcedureIds.includes(r.procedureId) &&
-                r.status === "COMPLETED"
-            ).length;
-            const areaTotal = area.procedures.length;
-            const areaProgress =
-              areaTotal > 0 ? Math.round((areaCompleted / areaTotal) * 100) : 0;
-            const isDone = areaProgress === 100;
-
-            return (
-              <Link
-                key={area.id}
-                href={`/operador/checklist/${area.id}`}
-                className="block bg-white rounded-xl border border-slate-100 p-4 shadow-sm active:scale-[0.98] transition-transform"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
-                        {area.code}
-                      </span>
-                      {isDone && (
-                        <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
-                      )}
-                    </div>
-                    <p className="font-medium text-slate-900 mt-1 text-sm leading-snug">
-                      {area.name}
-                    </p>
-                    {area.location && (
-                      <p className="text-xs text-slate-500 mt-0.5">{area.location}</p>
-                    )}
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-semibold text-slate-700">
-                      {areaProgress}%
-                    </p>
-                    <p className="text-[10px] text-slate-400">
-                      {areaCompleted}/{areaTotal}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-2.5 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      isDone ? "bg-green-500" : "bg-blue-500"
-                    }`}
-                    style={{ width: `${areaProgress}%` }}
-                  />
-                </div>
-              </Link>
-            );
-          })}
+          {areasSummary.map((area) => (
+            <div
+              key={area.id}
+              className="flex items-center justify-between gap-3 p-2 rounded-lg border border-slate-100 bg-slate-50"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
+                  {area.code}
+                </span>
+                <p className="text-sm text-slate-800 font-medium min-w-0">
+                  {area.name}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-semibold text-slate-700">
+                  {area.progress}%
+                </p>
+                <p className="text-[10px] text-slate-400">
+                  {area.completed}/{area.total}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -159,8 +157,28 @@ export default async function OperadorHomePage() {
         execution.status !== "COMPLETED_BY_OPERATOR" &&
         execution.status !== "AWAITING_INSPECTION" &&
         execution.status !== "APPROVED" && (
-          <FinalizeChecklistButton />
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+            <FinalizeChecklistButton />
+          </div>
         )}
+    </div>
+  );
+}
+
+function FinalizeChecklistButton() {
+  return (
+    <div className="pt-2">
+      <p className="text-xs text-slate-500 mb-2">
+        Todas as áreas concluídas? Finalize a checklist para envio à vistoria.
+      </p>
+      <div className="flex justify-end">
+        <Link
+          href="/operador/ocorrencias"
+          className="flex items-center gap-1 px-3 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium transition-colors"
+        >
+          <Archive className="w-4 h-4" /> Ir para Ocorrências
+        </Link>
+      </div>
     </div>
   );
 }

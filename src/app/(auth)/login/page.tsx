@@ -39,22 +39,23 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900 px-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-slate-50 via-blue-50 to-slate-100 px-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
-          <div className="relative w-28 h-28 mb-4">
+          <div className="relative w-32 h-32 mb-4">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-amber-500 rounded-full blur-lg opacity-20"></div>
             <Image
               src="/logo-memorial.png"
               alt="Memorial das Vítimas dos Conflitos Políticos"
               fill
-              className="object-contain"
+              className="object-contain drop-shadow-lg"
               priority
             />
           </div>
-          <h1 className="text-2xl font-bold text-white text-center tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 text-center tracking-tight">
             Memorial
           </h1>
-          <p className="text-sm text-blue-200 text-center mt-1">
+          <p className="text-sm text-blue-700 text-center mt-1">
             Sistema de Gestão Operacional
           </p>
         </div>
@@ -125,7 +126,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <p className="mt-8 text-center text-xs text-blue-300/80">
+        <p className="mt-8 text-center text-xs text-slate-600">
           Memorial das Vítimas dos Conflitos Políticos
         </p>
       </div>
