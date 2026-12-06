@@ -127,27 +127,32 @@ export default async function OperadorHomePage() {
         </div>
         <div className="space-y-2">
           {areasSummary.map((area) => (
-            <div
+            <Link
               key={area.id}
-              className="flex items-center justify-between gap-3 p-2 rounded-lg border border-slate-100 bg-slate-50"
+              href={`/operador/checklist/${area.id}`}
+              className="block"
             >
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
-                  {area.code}
-                </span>
-                <p className="text-sm text-slate-800 font-medium min-w-0">
-                  {area.name}
-                </p>
+              <div
+                className="flex items-center justify-between gap-3 p-2 rounded-lg border border-slate-100 bg-slate-50 hover:bg-blue-50 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
+                    {area.code}
+                  </span>
+                  <p className="text-sm text-slate-800 font-medium min-w-0">
+                    {area.name}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-slate-700">
+                    {area.progress}%
+                  </p>
+                  <p className="text-[10px] text-slate-400">
+                    {area.completed}/{area.total}
+                  </p>
+                </div>
               </div>
-              <div className="text-right">
-                <p className="text-sm font-semibold text-slate-700">
-                  {area.progress}%
-                </p>
-                <p className="text-[10px] text-slate-400">
-                  {area.completed}/{area.total}
-                </p>
-              </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

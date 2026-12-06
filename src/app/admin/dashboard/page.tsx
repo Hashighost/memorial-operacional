@@ -62,6 +62,7 @@ export default async function AdminDashboardPage() {
     ).length;
     const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
     return {
+      executionId: e.id,
       operatorId: e.operator.id,
       name: e.operator.name,
       username: e.operator.username,
@@ -174,7 +175,10 @@ export default async function AdminDashboardPage() {
               {operatorProgress.map((row) => (
                 <tr key={row.operatorId} className="hover:bg-slate-50">
                   <td className="py-3">
-                    <div className="flex items-center gap-2">
+                    <Link
+                      href={`/admin/historico/${row.executionId}`}
+                      className="flex items-center gap-2"
+                    >
                       <div className="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
                         <Users className="w-3.5 h-3.5 text-blue-600" />
                       </div>
@@ -184,7 +188,7 @@ export default async function AdminDashboardPage() {
                           {row.username}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                   </td>
                   <td className="py-3 text-right">
                     <div className="w-24 bg-slate-100 rounded-full overflow-hidden inline-block">
